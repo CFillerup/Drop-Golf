@@ -11,7 +11,20 @@
     <meta property="og:description" content="A new physics golf puzzle every day. Build the course, drop the ball, sink it in as few strokes as you can." />
     <meta property="og:url" content="https://drop-golf.com/" />
     <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Drop-Golf" />
+    <meta property="og:image" content="https://drop-golf.com/icons/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Drop-Golf: a ball rolls down a ramp, through a gap in a bar, and into the cup." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Drop-Golf: Daily Hole" />
+    <meta name="twitter:description" content="A new physics golf puzzle every day. Build the course, drop the ball, sink it in as few strokes as you can." />
+    <meta name="twitter:image" content="https://drop-golf.com/icons/og-image.png" />
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>&#9971;</text></svg>" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <meta name="apple-mobile-web-app-title" content="Drop-Golf" />
+    <meta name="mobile-web-app-capable" content="yes" />
     <script>
         // Set the theme before first paint so there's no light flash: saved choice, else system setting.
         (function () {
@@ -38,7 +51,8 @@
         </span>
         <span class="gg-topbar-btns">
             <button type="button" id="gg-theme-btn" class="gg-icon-btn" aria-label="Switch to dark mode"></button>
-            <button type="button" id="gg-help-btn" class="gg-icon-btn" aria-label="How to play and settings" title="How to play &amp; settings">?</button>
+            <button type="button" id="gg-options-btn" class="gg-icon-btn" aria-label="Options" title="Options"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
+            <button type="button" id="gg-help-btn" class="gg-icon-btn" aria-label="How to play" title="How to play">?</button>
         </span>
     </header>
 
@@ -117,23 +131,27 @@
         <h2>How to play</h2>
         <p>Get the ball from the top of the course into the cup at the bottom in as few drops as you can. Everyone plays the same hole, and a new one comes out at midnight.</p>
         <ul>
-            <li><strong>Build:</strong> tap a piece to add it to the course, then drag it into place. Drag the white knob to rotate it. Drag the course, or use the map on the right edge, to scroll. A gold dotted line previews the start of your next drop, and pieces it touches glow. Made a mess? Undo (Ctrl+Z) puts it back.</li>
+            <li><strong>Build:</strong> tap a piece to add it to the course, then drag it into place. Drag the white knob to rotate it. Drag the course, or use the map on the right edge, to scroll. A gold dotted line previews the start of your next drop, and pieces it touches glow. On a keyboard, the arrow keys nudge the selected piece (hold Shift for bigger steps). Made a mess? Undo (Ctrl+Z) puts it back.</li>
             <li><strong>Drop:</strong> each drop is a stroke, and every drop starts from the top. If you miss, your pieces stay where they are, and a dotted line shows your last shot.</li>
             <li><strong>Bars:</strong> purple bars split the course into three sections, each with a small gap. The ball can bounce and roll along a bar, and if it finds the gap it keeps going. If it comes to rest on a bar, that stroke is over, but the bar&rsquo;s gap gets a little wider, so the more often you get stuck, the easier it gets.</li>
             <li><strong>Pieces:</strong> ramps and curves are unlimited. You get a few of each of the other pieces to cover all three sections, so spend them wisely. A portal sends the ball from its purple ring to its pink one, and you can move the exit anywhere inside its range circle. Gravity wells pull the ball in, and anti-gravity bubbles make it float.</li>
             <li><strong>Bonus star:</strong> each hole hides a star somewhere in section 2 or 3. You don&rsquo;t need it to finish, but touching it with the ball collects it, even if that drop misses. The archive shows which stars you&rsquo;ve collected, and stars unlock new ball designs. Tap the ball button next to the hole number to choose one, and to see your achievements.</li>
             <li><strong>Share:</strong> your shared result includes a replay link, so friends can watch the drop that sank it. Replays can be paused, slowed down and scrubbed.</li>
-            <li><strong>Hard mode</strong> (in Settings below) hides the preview and last-shot lines. Turn it on before you start a hole, and your result gets a &#128293;.</li>
+            <li><strong>Hard mode</strong> (in Options, the &#9881; button at the top) hides the preview and last-shot lines. Turn it on before you start a hole, and your result gets a &#128293;.</li>
             <li><strong>Watch out</strong> for water hazards, spinners, conveyor belts and portals.</li>
         </ul>
+        <button type="button" id="gg-help-close" autofocus class="btn btn-success grow">Let&rsquo;s play</button>
+    </dialog>
+
+    <dialog id="gg-options" class="gg-help gg-options">
+        <h2>Options</h2>
         <div class="gg-settings">
-            <h3>Settings</h3>
             <label class="gg-switch"><input type="checkbox" id="gg-set-sound" /><span class="gg-switch-ui" aria-hidden="true"></span>Sound</label>
             <label class="gg-switch"><input type="checkbox" id="gg-set-vibrate" /><span class="gg-switch-ui" aria-hidden="true"></span>Vibration</label>
-            <label class="gg-switch"><input type="checkbox" id="gg-set-hard" /><span class="gg-switch-ui" aria-hidden="true"></span>Hard mode <small class="gg-set-sub">no preview or last-shot line</small></label>
+            <label class="gg-switch"><input type="checkbox" id="gg-set-hard" /><span class="gg-switch-ui" aria-hidden="true"></span><span>Hard mode <small class="gg-set-sub">no preview or last-shot line</small></span></label>
             <p id="gg-set-hard-note" class="gg-set-note" hidden></p>
         </div>
-        <button type="button" id="gg-help-close" autofocus class="btn btn-success grow">Let&rsquo;s play</button>
+        <button type="button" id="gg-options-close" autofocus class="btn btn-success">Done</button>
     </dialog>
 
     <dialog id="gg-archive" class="gg-help gg-archive">
@@ -162,5 +180,11 @@
     </dialog>
 
     <script src="drop-golf.js"></script>
+    <script>
+        // Offline play and "add to home screen" (see sw.js). Needs http(s), so not from a local file.
+        if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+            addEventListener('load', function () { navigator.serviceWorker.register('/sw.js').catch(function () { }); });
+        }
+    </script>
 </body>
 </html>

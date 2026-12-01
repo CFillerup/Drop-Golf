@@ -552,9 +552,11 @@ h2 { margin-top: 0; }
 a.btn { text-decoration: none; }
 
 /* ---------- settings ---------- */
-.gg-settings { margin: 4px 0 16px; padding-top: 12px; border-top: 1px solid var(--border); }
-.gg-settings h3 { margin: 0 0 8px; font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
-.gg-switch { display: inline-flex; align-items: center; gap: 10px; margin-right: 22px; font-weight: 600; cursor: pointer; min-height: 36px; }
+/* the Options dialog: one switch per row */
+.gg-options { width: min(360px, calc(100vw - 32px)); }
+.gg-settings { display: flex; flex-direction: column; gap: 4px; margin: 6px 0 18px; }
+.gg-switch { display: flex; align-items: center; gap: 12px; font-weight: 600; cursor: pointer; min-height: 44px; }
+.gg-switch-ui { flex: none; }
 .gg-switch input { position: absolute; opacity: 0; width: 1px; height: 1px; }
 .gg-switch-ui {
     position: relative;

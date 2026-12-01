@@ -927,6 +927,7 @@
             share: $('gg-share'), replay: $('gg-replay'), countdown: $('gg-countdown'), toast: $('gg-toast'),
             statPlayed: $('gg-stat-played'), statStreak: $('gg-stat-streak'), statMax: $('gg-stat-max'), statAvg: $('gg-stat-avg'),
             help: $('gg-help'), helpBtn: $('gg-help-btn'), helpClose: $('gg-help-close'),
+            options: $('gg-options'), optionsBtn: $('gg-options-btn'), optionsClose: $('gg-options-close'),
             note: $('gg-note'), retry: $('gg-retry'), resultFirst: $('gg-result-first'), resultStar: $('gg-result-star'), archiveStars: $('gg-archive-stars'),
             nextWrap: $('gg-next-wrap'), todayLink: $('gg-today-link'),
             prev: $('gg-prev'), next: $('gg-next'),
@@ -1133,6 +1134,22 @@
             p.angle = a;
         }
 
+        // Move the selected piece by (dx, dy). A portal moves as a pair, as when dragging
+        // its entrance. Moves into a spot where pieces aren't allowed are ignored.
+        function nudge(dx, dy) {
+            const p = selected();
+            if (!p || mode !== 'edit' || gesture) return;
+            const nx = Math.max(0, Math.min(W, p.x + dx)), ny = Math.max(0, Math.min(H, p.y + dy));
+            const moved = Object.assign({}, p, { x: nx, y: ny });
+            if (p.type === 'portal') { moved.x2 = p.x2 + (nx - p.x); moved.y2 = p.y2 + (ny - p.y); }
+            if ((nx === p.x && ny === p.y) || !pieceValid(moved)) return;
+            remember('nudge' + p.id);
+            Object.assign(p, moved);
+            // keep it on screen
+            if (p.y < cam + 30 || p.y > cam + viewH - 30) camTarget = focusY(p.y + viewH * 0.1);
+            persist(); renderPanel();
+        }
+
         function removeSelected() {
             if (mode !== 'edit' || selectedId == null) return;
             remember();
@@ -1285,7 +1302,7 @@
         }, { passive: false });
 
         document.addEventListener('keydown', e => {
-            if (els.help.open || els.archive.open || els.balls.open) return;
+            if (els.help.open || els.options.open || els.archive.open || els.balls.open) return;
             const k = e.key.toLowerCase();
             if (e.target && e.target.tagName === 'INPUT' && e.target.type === 'range' && k.startsWith('arrow')) return;
             if ((e.ctrlKey || e.metaKey) && !e.altKey && (k === 'z' || k === 'y')) {
@@ -1296,6 +1313,13 @@
             if (pb && (k === 'arrowleft' || k === 'arrowright' || k === 'j' || k === 'l')) {
                 e.preventDefault();
                 seekPlayback(sim.t + (k === 'arrowleft' || k === 'j' ? -1 : 1));
+                return;
+            }
+            // arrow keys nudge the selected piece (Shift: bigger steps); with nothing selected they scroll
+            if (mode === 'edit' && selected() && k.startsWith('arrow') && !e.ctrlKey && !e.metaKey && !e.altKey) {
+                e.preventDefault();
+                const n = e.shiftKey ? 10 : 2;
+                nudge(k === 'arrowleft' ? -n : k === 'arrowright' ? n : 0, k === 'arrowup' ? -n : k === 'arrowdown' ? n : 0);
                 return;
             }
             if (mode === 'edit') {
@@ -1613,7 +1637,7 @@
         els.balls.addEventListener('click', e => { if (e.target === els.balls) els.balls.close(); });
         renderBallButton();
 
-        // ------------------------------------------------ settings (in the help dialog)
+        // ------------------------------------------------ settings (in the options dialog)
         els.setSound.checked = fx.settings.sound;
         els.setVibrate.checked = fx.settings.vibrate && fx.canVibrate;
         els.setVibrate.disabled = !fx.canVibrate;
@@ -1646,10 +1670,15 @@
         els.watchAgain.addEventListener('click', () => { if (mode === 'watched') playShot(0); });
         els.watchPlay.href = holeHref(Math.min(holeNum, todayNum));
 
-        els.helpBtn.addEventListener('click', () => { renderHardNote(); els.help.showModal(); });
+        els.helpBtn.addEventListener('click', () => els.help.showModal());
+        els.optionsBtn.addEventListener('click', () => { renderHardNote(); els.options.showModal(); });
+        els.optionsClose.addEventListener('click', () => els.options.close());
+        els.options.addEventListener('click', e => { if (e.target === els.options) els.options.close(); });
         els.helpClose.addEventListener('click', () => els.help.close());
         els.help.addEventListener('click', e => { if (e.target === els.help) els.help.close(); });
-        if (!watch && !localStorage.getItem('gg-seen-help-v4')) {         // v4: bars widen instead of checkpoints
+        let seenHelp = true;           // if storage is blocked, don't pop the help every visit
+        try { seenHelp = !!localStorage.getItem('gg-seen-help-v4'); } catch { /* storage unavailable */ }
+        if (!watch && !seenHelp) {         // v4: bars widen instead of checkpoints
             try { localStorage.setItem('gg-seen-help-v4', '1'); } catch { /* ignore */ }
             els.help.showModal();
         }
@@ -1887,8 +1916,9 @@
         function recordWin() {
             const st = load(STATS_KEY, { played: 0, streak: 0, maxStreak: 0, last: null, total: 0 });
             if (st.last === key) return;
-            const y = new Date(); y.setDate(y.getDate() - 1);
-            st.streak = st.last === dateKey(y) ? st.streak + 1 : 1;
+            // The day before this hole's date, not before "now": a hole loaded before
+            // midnight and finished after it still continues the streak.
+            st.streak = st.last === keyForNumber(level.number - 1) ? st.streak + 1 : 1;
             st.maxStreak = Math.max(st.maxStreak, st.streak);
             st.played++;
             st.total += save.strokes;
@@ -2036,7 +2066,8 @@
                 antigrav: 'Drag to move. Inside the bubble, gravity points up.',
             };
             els.hint.textContent = sel
-                ? SEL_HINT[sel.type] || (PIECES[sel.type].rotatable ? 'Drag to move. Drag the white knob to rotate.' : 'Drag to move it.')
+                ? (SEL_HINT[sel.type] || (PIECES[sel.type].rotatable ? 'Drag to move. Drag the white knob to rotate.' : 'Drag to move it.'))
+                    + (touch ? '' : ' Arrow keys nudge it (hold Shift for bigger steps).')
                 : 'Tap a piece to add it, then drag it into place. ' + (touch ? 'Drag the course to scroll.' : 'Scroll or drag the course to move up and down.');
 
             const running = mode === 'running' && simKind === 'stroke';
@@ -2077,7 +2108,7 @@
                 els.todayLink.href = holeHref(todayNum);
                 const st = load(STATS_KEY, { played: 0, streak: 0, maxStreak: 0, total: 0 });
                 els.statPlayed.textContent = st.played;
-                els.statStreak.textContent = st.streak;
+                els.statStreak.textContent = currentStreak();      // 0 once a day has been missed
                 els.statMax.textContent = st.maxStreak;
                 els.statAvg.textContent = st.played ? (st.total / st.played).toFixed(1) : '–';
                 els.resultHard.hidden = !save.hard;
@@ -2119,11 +2150,30 @@
             }).join('');
         }
 
+        // After midnight the page is still on yesterday's hole. Offer a link to the new
+        // one, and reload by itself when the player comes back to the tab, unless they're
+        // part-way through a round (which would otherwise be cut short).
+        let newDayShown = false;
+        const newDay = () => dateKey(new Date()) !== todayKey;
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'visible' && newDay() && isToday && !watch && (save.done || freshRound())) location.reload();
+        });
         function tickCountdown() {
             const now = new Date();
             const next = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
             const s = Math.max(0, Math.floor((next - now) / 1000));
-            if (dateKey(now) !== todayKey) { els.countdown.textContent = 'now — refresh the page'; return; }
+            if (newDay()) {
+                if (!newDayShown) {
+                    newDayShown = true;
+                    els.nextWrap.innerHTML = '';
+                    const a = document.createElement('a');
+                    a.href = location.pathname;          // no ?hole= means today's hole
+                    a.className = 'gg-today-link';
+                    a.textContent = 'A new hole is out. Play it →';
+                    els.nextWrap.appendChild(a);
+                }
+                return;
+            }
             const pad = n => String(n).padStart(2, '0');
             els.countdown.textContent = pad(Math.floor(s / 3600)) + ':' + pad(Math.floor(s / 60) % 60) + ':' + pad(s % 60);
         }
