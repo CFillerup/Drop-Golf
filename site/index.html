@@ -180,9 +180,47 @@
             <label class="gg-switch"><input type="checkbox" id="gg-set-hard" /><span class="gg-switch-ui" aria-hidden="true"></span><span>Hard mode <small class="gg-set-sub">no preview or last-shot line</small></span></label>
             <p id="gg-set-hard-note" class="gg-set-note" hidden></p>
         </div>
+        <div class="gg-progress">
+            <h3>Your progress</h3>
+            <p>Your holes, stars and streaks are saved only on this device. Back them up to keep them safe or move them to a new phone.</p>
+            <div class="gg-progress-btns">
+                <button type="button" id="gg-export-btn" class="btn btn-outline-secondary">Back up</button>
+                <button type="button" id="gg-import-btn" class="btn btn-outline-secondary">Restore</button>
+            </div>
+        </div>
         <button type="button" id="gg-options-close" autofocus class="btn btn-success">Done</button>
         <p class="gg-options-foot"><a href="/privacy.html">Privacy policy</a></p>
     </dialog>
+
+    <dialog id="gg-export" class="gg-help gg-transfer">
+        <h2>Back up progress</h2>
+        <p>Keep this code somewhere safe, such as a note or an email to yourself. To get your progress back, use <strong>Restore</strong> in Options on any device.</p>
+        <textarea id="gg-export-code" class="gg-code" readonly rows="5" aria-label="Backup code"></textarea>
+        <p id="gg-export-info" class="gg-transfer-info"></p>
+        <div class="gg-progress-btns">
+            <button type="button" id="gg-export-copy" class="btn btn-success">Copy code</button>
+            <button type="button" id="gg-export-file" class="btn btn-outline-secondary">Save as file</button>
+        </div>
+        <button type="button" id="gg-export-close" class="btn btn-outline-secondary gg-transfer-done">Done</button>
+    </dialog>
+
+    <dialog id="gg-import" class="gg-help gg-transfer">
+        <h2>Restore progress</h2>
+        <p>Paste a backup code, or choose a backup file. <strong>This replaces the progress on this device.</strong></p>
+        <textarea id="gg-import-code" class="gg-code" rows="5" aria-label="Backup code" placeholder="Paste your backup code here" spellcheck="false" autocomplete="off"></textarea>
+        <input type="file" id="gg-import-file-input" accept=".txt,text/plain" hidden />
+        <p id="gg-import-error" class="gg-transfer-error" role="alert" hidden></p>
+        <div class="gg-progress-btns">
+            <button type="button" id="gg-import-go" class="btn btn-success">Restore</button>
+            <button type="button" id="gg-import-file" class="btn btn-outline-secondary">Choose file</button>
+        </div>
+        <button type="button" id="gg-import-close" class="btn btn-outline-secondary gg-transfer-done">Cancel</button>
+    </dialog>
+
+    <div class="gg-rotate" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M11 18.5h2"/></svg>
+        <p>Turn your phone upright to play</p>
+    </div>
 
     <dialog id="gg-archive" class="gg-help gg-archive">
         <h2>All holes</h2>

@@ -558,6 +558,42 @@ a.btn { text-decoration: none; }
 .gg-settings { display: flex; flex-direction: column; gap: 4px; margin: 6px 0 18px; }
 .gg-switch { display: flex; align-items: center; gap: 12px; font-weight: 600; cursor: pointer; min-height: 44px; }
 .gg-switch-ui { flex: none; }
+/* progress backup (Options) and the backup / restore dialogs */
+.gg-progress { margin: 0 0 18px; padding-top: 14px; border-top: 1px solid var(--border); }
+.gg-progress h3 { margin: 0 0 4px; font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+.gg-progress p { margin: 0 0 10px; font-size: 0.88rem; color: var(--text-2); }
+.gg-progress-btns { display: flex; gap: 8px; }
+.gg-help .gg-progress-btns .btn { width: auto; flex: 1; }
+.gg-transfer { width: min(420px, calc(100vw - 32px)); }
+.gg-transfer p { color: var(--text-2); }
+.gg-code {
+    display: block; width: 100%; margin: 4px 0 8px; padding: 8px 10px;
+    border: 1px solid var(--border-strong); border-radius: 10px;
+    background: var(--surface-2); color: var(--text);
+    font: 0.78rem/1.35 ui-monospace, SFMono-Regular, Consolas, monospace;
+    word-break: break-all; resize: vertical;
+}
+.gg-code:focus-visible { outline: none; box-shadow: 0 0 0 0.1rem var(--surface), 0 0 0 0.25rem #258cfb; }
+.gg-transfer-info { margin: 0 0 12px; font-size: 0.82rem; }
+.gg-transfer-error { margin: 0 0 12px; font-size: 0.88rem; font-weight: 600; color: var(--danger-text); }
+.gg-transfer-done { margin-top: 10px; }
+
+/* Phones held sideways: the game asks for portrait (see initUI); where the browser
+   won't lock it (an ordinary tab, iPhone), ask the player to turn the phone instead.
+   Tablets and computers are never this short in landscape, so they can rotate freely. */
+.gg-rotate { display: none; }
+@media (orientation: landscape) and (max-height: 500px) and (pointer: coarse) {
+    .gg-rotate {
+        position: fixed; inset: 0; z-index: 50;
+        display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px;
+        background: var(--topbar); color: #fff; text-align: center; padding: 24px;
+    }
+    .gg-rotate svg { width: 56px; height: 56px; animation: gg-turn 2.4s ease-in-out infinite; }
+    .gg-rotate p { margin: 0; font-size: 1.15rem; font-weight: 700; }
+}
+@keyframes gg-turn { 0%, 30% { transform: rotate(-90deg); } 60%, 100% { transform: rotate(0deg); } }
+@media (prefers-reduced-motion: reduce) { .gg-rotate svg { animation: none; } }
+
 .gg-options-foot { margin: 12px 0 0; text-align: center; font-size: 0.85rem; }
 .gg-options-foot a { color: var(--muted); }
 .gg-switch input { position: absolute; opacity: 0; width: 1px; height: 1px; }

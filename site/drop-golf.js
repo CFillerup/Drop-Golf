@@ -1308,7 +1308,7 @@
         }, { passive: false });
 
         document.addEventListener('keydown', e => {
-            if (els.help.open || els.options.open || els.archive.open || els.balls.open) return;
+            if (document.querySelector('dialog[open]')) return;      // no game shortcuts while any dialog is open
             const k = e.key.toLowerCase();
             if (e.target && e.target.tagName === 'INPUT' && e.target.type === 'range' && k.startsWith('arrow')) return;
             if ((e.ctrlKey || e.metaKey) && !e.altKey && (k === 'z' || k === 'y')) {
@@ -1681,6 +1681,162 @@
         els.optionsBtn.addEventListener('click', () => { renderHardNote(); els.options.showModal(); });
         els.optionsClose.addEventListener('click', () => els.options.close());
         els.options.addEventListener('click', e => { if (e.target === els.options) els.options.close(); });
+
+        // ------------------------------------------------ backup / restore progress
+        // Everything the game saves lives in localStorage under keys starting with "gg".
+        // A backup is those keys as JSON, gzipped when the browser can, in base64url:
+        // "DG1.<gzip>" or "DG0.<plain>". Restoring replaces this device's progress.
+        const isGameKey = k => /^gg/.test(k);
+        const b64url = bytes => {
+            let bin = '';
+            for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+            return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+        };
+        const unb64url = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
+        const through = async (bytes, stream) => new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(stream)).arrayBuffer());
+
+        async function makeBackup() {
+            const data = {};
+            for (let i = 0; i < localStorage.length; i++) {
+                const k = localStorage.key(i);
+                if (k && isGameKey(k)) data[k] = localStorage.getItem(k);
+            }
+            const bytes = new TextEncoder().encode(JSON.stringify({ app: 'drop-golf', v: 1, at: Date.now(), data }));
+            if (typeof CompressionStream === 'function') {
+                try { return 'DG1.' + b64url(await through(bytes, new CompressionStream('gzip'))); } catch { /* fall back to plain */ }
+            }
+            return 'DG0.' + b64url(bytes);
+        }
+
+        // Throws an Error with a message for the player if the code isn't a usable backup.
+        async function readBackup(code) {
+            const bad = () => new Error('That doesn’t look like a Drop-Golf backup code. Check that you copied all of it.');
+            const m = String(code).replace(/\s+/g, '').match(/^DG([01])\.([A-Za-z0-9_-]+)$/);
+            if (!m) throw bad();
+            let bytes;
+            try { bytes = unb64url(m[2]); } catch { throw bad(); }
+            if (m[1] === '1') {
+                if (typeof DecompressionStream !== 'function') throw new Error('This browser can’t read that backup. Try restoring it in Chrome.');
+                try { bytes = await through(bytes, new DecompressionStream('gzip')); } catch { throw bad(); }
+            }
+            let obj;
+            try { obj = JSON.parse(new TextDecoder().decode(bytes)); } catch { throw bad(); }
+            if (!obj || obj.app !== 'drop-golf' || !obj.data || typeof obj.data !== 'object') throw bad();
+            const entries = Object.entries(obj.data);
+            if (entries.length > 20000 || entries.some(([k, v]) => !isGameKey(k) || typeof v !== 'string')) throw bad();
+            return obj;
+        }
+
+        function summarize(data) {
+            let holes = 0, stars = 0;
+            for (const [k, v] of Object.entries(data)) {
+                if (!k.startsWith(SAVE_PREFIX)) continue;
+                try { const s = JSON.parse(v); if (s && s.result) holes++; if (s && s.star) stars++; } catch { /* skip */ }
+            }
+            return holes + ' finished hole' + (holes === 1 ? '' : 's') + ' and ' + stars + ' star' + (stars === 1 ? '' : 's');
+        }
+
+        const backupEls = {
+            exportBtn: $('gg-export-btn'), importBtn: $('gg-import-btn'),
+            exp: $('gg-export'), expCode: $('gg-export-code'), expInfo: $('gg-export-info'), expCopy: $('gg-export-copy'), expFile: $('gg-export-file'), expClose: $('gg-export-close'),
+            imp: $('gg-import'), impCode: $('gg-import-code'), impError: $('gg-import-error'), impGo: $('gg-import-go'), impFile: $('gg-import-file'), impFileInput: $('gg-import-file-input'), impClose: $('gg-import-close'),
+        };
+        let backupCode = '';
+        backupEls.exportBtn.addEventListener('click', async () => {
+            els.options.close();
+            backupEls.expCode.value = 'Making your backup…';
+            backupEls.expInfo.textContent = '';
+            backupEls.expCopy.textContent = 'Copy code';
+            backupEls.exp.showModal();
+            try {
+                backupCode = await makeBackup();
+                backupEls.expCode.value = backupCode;
+                const data = {};
+                for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && isGameKey(k)) data[k] = localStorage.getItem(k); }
+                backupEls.expInfo.textContent = 'Includes ' + summarize(data) + ', plus your stats, achievements and settings.';
+            } catch {
+                backupCode = '';
+                backupEls.expCode.value = '';
+                backupEls.expInfo.textContent = 'Couldn’t make a backup: this browser isn’t letting the game read its saved data.';
+            }
+        });
+        backupEls.expCopy.addEventListener('click', async () => {
+            if (!backupCode) return;
+            try { await navigator.clipboard.writeText(backupCode); }
+            catch { backupEls.expCode.select(); try { document.execCommand('copy'); } catch { /* the code is selected for copying by hand */ } }
+            backupEls.expCopy.textContent = 'Copied!';
+            fx.play('click');
+        });
+        backupEls.expFile.addEventListener('click', () => {
+            if (!backupCode) return;
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(new Blob([backupCode + '\n'], { type: 'text/plain' }));
+            a.download = 'drop-golf-backup-' + dateKey(new Date()) + '.txt';
+            document.body.appendChild(a); a.click(); a.remove();
+            setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+        });
+        backupEls.expClose.addEventListener('click', () => backupEls.exp.close());
+        backupEls.exp.addEventListener('click', e => { if (e.target === backupEls.exp) backupEls.exp.close(); });
+
+        const showImportError = msg => { backupEls.impError.textContent = msg; backupEls.impError.hidden = !msg; };
+        backupEls.importBtn.addEventListener('click', () => {
+            els.options.close();
+            backupEls.impCode.value = '';
+            showImportError('');
+            backupEls.imp.showModal();
+            backupEls.impCode.focus();
+        });
+        async function doRestore() {
+            showImportError('');
+            const code = backupEls.impCode.value.trim();
+            if (!code) { showImportError('Paste a backup code first, or choose a backup file.'); return; }
+            let backup;
+            try { backup = await readBackup(code); } catch (err) { showImportError(err.message); return; }
+            const when = backup.at ? ' from ' + new Date(backup.at).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }) : '';
+            if (!window.confirm('Restore the backup' + when + ' (' + summarize(backup.data) + ')?\n\nThis replaces all Drop-Golf progress on this device.')) return;
+            try {
+                const old = [];
+                for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && isGameKey(k)) old.push(k); }
+                old.forEach(k => localStorage.removeItem(k));
+                for (const [k, v] of Object.entries(backup.data)) localStorage.setItem(k, v);
+            } catch {
+                showImportError('Couldn’t save the backup on this device. Its storage may be full or turned off.');
+                return;
+            }
+            location.replace(location.pathname);       // reload on today's hole with the restored progress
+        }
+        backupEls.impGo.addEventListener('click', doRestore);
+        backupEls.impFile.addEventListener('click', () => backupEls.impFileInput.click());
+        backupEls.impFileInput.addEventListener('change', async () => {
+            const f = backupEls.impFileInput.files && backupEls.impFileInput.files[0];
+            backupEls.impFileInput.value = '';
+            if (!f) return;
+            if (f.size > 20 * 1024 * 1024) { showImportError('That file is too big to be a Drop-Golf backup.'); return; }
+            backupEls.impCode.value = (await f.text()).trim();
+            doRestore();
+        });
+        backupEls.impClose.addEventListener('click', () => backupEls.imp.close());
+        backupEls.imp.addEventListener('click', e => { if (e.target === backupEls.imp) backupEls.imp.close(); });
+
+        // ------------------------------------------------ keep saved progress
+        // Ask the browser not to clear the game's storage when the device runs low on space.
+        // Chrome decides silently (installed apps are normally allowed); Firefox asks the
+        // player, so this only runs once there's progress worth keeping.
+        function keepProgress() {
+            try {
+                if (watch || !navigator.storage || !navigator.storage.persist) return;
+                navigator.storage.persisted().then(p => p || navigator.storage.persist()).catch(() => { /* not allowed: fine */ });
+            } catch { /* ignore */ }
+        }
+
+        // ------------------------------------------------ portrait on phones
+        // In the installed app (and fullscreen) the browser lets the game lock the screen to
+        // portrait; elsewhere this is refused and the CSS asks the player to turn the phone.
+        // Tablets and computers keep both orientations.
+        try {
+            const phone = matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 600;
+            if (phone && screen.orientation && screen.orientation.lock) screen.orientation.lock('portrait').catch(() => { /* not allowed here */ });
+        } catch { /* ignore */ }
         els.helpClose.addEventListener('click', () => els.help.close());
         els.help.addEventListener('click', e => { if (e.target === els.help) els.help.close(); });
         let seenHelp = true;           // if storage is blocked, don't pop the help every visit
@@ -1889,6 +2045,7 @@
                 showToast(scoreName(save.strokes, level.par));
                 persist();
                 checkHoleAchievements();
+                keepProgress();
             } else if (status === 'checkpoint') {
                 // ('checkpoint' is the sim's name for "came to rest on a bar".) That bar's
                 // gap widens, and the next drop starts from the top again.
@@ -2809,5 +2966,6 @@
         renderPanel();
         requestAnimationFrame(frame);
         if (watch) setTimeout(() => playShot(0), 700);
+        if (finishedSaves().length) keepProgress();
     }
 })(typeof window !== 'undefined' ? window : globalThis);
