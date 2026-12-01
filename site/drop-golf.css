@@ -635,9 +635,22 @@ a.btn { text-decoration: none; }
     .gg-piece-text small { display: none; }
     .gg-piece-text { font-size: 0.78rem; align-items: center; }
     .gg-piece-count { position: absolute; top: -6px; right: -6px; min-width: 22px; height: 22px; font-size: 0.78rem; border: 2px solid var(--surface); }
-    .gg-hint { margin: 6px 0 8px; font-size: 0.8rem; }
+    .gg-hint { margin: 6px 0 0; font-size: 0.8rem; }
     .gg-message { min-height: 0; margin-top: 6px; }
     .gg-message:empty { display: none; }
+    .gg-note { padding: 6px 8px; font-size: 0.78rem; margin-bottom: 8px; }
+    /* The panel is capped at 46dvh and scrolls. With a long note (archive hole, practice
+       round) or large system text, the Drop ball row used to end up scrolled out of view.
+       Pin it to the bottom of the panel instead; the miss message moves above it. */
+    #gg-edit { display: flex; flex-direction: column; }
+    #gg-edit .gg-message { order: 1; }
+    #gg-edit .gg-actions {
+        order: 2;
+        position: sticky; bottom: 0; z-index: 2;
+        padding: 8px 0 max(10px, env(safe-area-inset-bottom));
+        background: var(--surface);
+    }
+    .gg-panel:has(#gg-edit:not([hidden])) { padding-bottom: 0; }   /* the pinned row carries the bottom padding */
     .gg-result-name { font-size: 1.6rem; }
     .gg-stats { margin: 10px 0 6px; }
 }
