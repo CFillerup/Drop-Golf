@@ -1,0 +1,126 @@
+[hidden] { display: none !important; }
+
+.gg-app {
+    display: flex;
+    gap: 28px;
+    justify-content: center;
+    align-items: flex-start;
+    flex-wrap: wrap;
+}
+
+.gg-board { position: relative; }
+
+#gg-canvas {
+    display: block;
+    height: min(720px, calc(100vh - 170px));
+    min-height: 460px;
+    width: auto;
+    border-radius: 16px;
+    box-shadow: 0 10px 30px rgba(11, 29, 51, 0.35);
+    touch-action: none;
+    user-select: none;
+}
+
+.gg-toast {
+    position: absolute;
+    top: 38%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    padding: 12px 22px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.95);
+    color: #0b1d33;
+    font-weight: 800;
+    font-size: 1.5rem;
+    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.3);
+    white-space: nowrap;
+    pointer-events: none;
+    animation: gg-pop 0.35s cubic-bezier(.2, 1.6, .4, 1);
+    transition: opacity 0.4s;
+}
+.gg-toast-out { opacity: 0; }
+@keyframes gg-pop { from { transform: translate(-50%, -50%) scale(0.6); opacity: 0; } }
+
+.gg-panel { width: 340px; max-width: 100%; }
+
+.gg-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    padding-bottom: 12px;
+    margin-bottom: 16px;
+    border-bottom: 1px solid #e5e7eb;
+}
+.gg-kicker { color: #6b7280; font-size: 0.85rem; }
+.gg-title { font-size: 1.9rem; font-weight: 800; margin: 0; }
+.gg-score { display: flex; gap: 16px; text-align: center; }
+.gg-score > div { display: flex; flex-direction: column; font-size: 1.5rem; font-weight: 700; line-height: 1.1; }
+.gg-score-label { font-size: 0.7rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: #6b7280; }
+
+.gg-h2 { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.06em; color: #6b7280; margin-bottom: 8px; }
+
+.gg-tray { display: flex; flex-direction: column; gap: 6px; }
+
+.gg-piece {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 6px 12px 6px 6px;
+    border: 2px solid #e5e7eb;
+    border-radius: 10px;
+    background: #fff;
+    text-align: left;
+    transition: border-color 0.15s, background 0.15s;
+}
+.gg-piece:hover:not(:disabled) { border-color: #9ca3af; }
+.gg-piece.active { border-color: #198754; background: #ecfdf3; }
+.gg-piece:disabled { opacity: 0.45; }
+.gg-piece-icon {
+    flex: none;
+    width: 48px; height: 32px;
+    display: grid; place-items: center;
+    border-radius: 6px;
+    background: #0b1d33;
+}
+.gg-piece-icon svg { width: 40px; height: 24px; }
+.gg-piece-text { flex: 1; display: flex; flex-direction: column; line-height: 1.2; }
+.gg-piece-text small { color: #6b7280; }
+.gg-piece-count { font-weight: 700; font-variant-numeric: tabular-nums; }
+
+.gg-selected {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 10px;
+    padding: 8px 10px;
+    border-radius: 10px;
+    background: #f3f4f6;
+    font-weight: 600;
+}
+
+.gg-hint { margin: 10px 0; color: #6b7280; font-size: 0.9rem; min-height: 2.6em; }
+
+.gg-actions { display: flex; gap: 8px; }
+
+.gg-message { margin-top: 10px; min-height: 1.5em; font-weight: 600; color: #b42318; }
+
+.gg-result { text-align: center; }
+.gg-result-name { font-size: 2.2rem; font-weight: 800; color: #198754; }
+.gg-result-detail { color: #4b5563; margin-bottom: 14px; }
+.gg-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 18px 0 10px; }
+.gg-stats > div { display: flex; flex-direction: column; }
+.gg-stats strong { font-size: 1.4rem; }
+.gg-stats span { font-size: 0.72rem; color: #6b7280; }
+.gg-next { color: #6b7280; font-variant-numeric: tabular-nums; }
+
+.gg-help { margin-top: 20px; padding-top: 12px; border-top: 1px solid #e5e7eb; font-size: 0.9rem; color: #4b5563; }
+.gg-help summary { cursor: pointer; font-weight: 600; color: #111827; }
+.gg-help ul { margin: 8px 0 0; padding-left: 1.2rem; }
+.gg-help li { margin-bottom: 4px; }
+
+@media (max-width: 760px) {
+    .gg-board { width: 100%; max-width: 400px; }
+    #gg-canvas { width: 100%; height: auto; min-height: 0; }
+    .gg-app { gap: 16px; }
+}

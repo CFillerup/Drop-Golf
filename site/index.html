@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#0b1d33" />
+    <title>Drop-Golf: Daily Hole</title>
+    <meta name="description" content="A daily physics puzzle. Place ramps, bumpers, fans and more, drop the ball, and sink it in as few strokes as you can." />
+    <link rel="canonical" href="https://drop-golf.com/" />
+    <meta property="og:title" content="Drop-Golf: Daily Hole" />
+    <meta property="og:description" content="A new physics golf puzzle every day. Build the course, drop the ball, sink it in as few strokes as you can." />
+    <meta property="og:url" content="https://drop-golf.com/" />
+    <meta property="og:type" content="website" />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>&#9971;</text></svg>" />
+    <script>
+        // Set the theme before first paint so there's no light flash: saved choice, else system setting.
+        (function () {
+            var t;
+            try { t = localStorage.getItem('gg-theme'); } catch (e) { }
+            if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+            document.documentElement.setAttribute('data-theme', t);
+        })();
+    </script>
+    <link rel="stylesheet" href="drop-golf.css" />
+</head>
+<body>
+    <header class="gg-topbar">
+        <span class="gg-brand">&#9971;<span class="gg-brand-text"> Drop-Golf</span></span>
+        <nav class="gg-holenav" aria-label="Choose a hole">
+            <a id="gg-prev" class="gg-nav-btn" aria-label="Previous hole">&#8249;</a>
+            <button type="button" id="gg-archive-btn" class="gg-hole-btn" title="All holes"><span class="gg-hole-word">Hole </span><strong id="gg-number"></strong></button>
+            <a id="gg-next" class="gg-nav-btn" aria-label="Next hole">&#8250;</a>
+        </nav>
+        <button type="button" id="gg-ball-btn" class="gg-icon-btn gg-ball-btn" aria-label="Collection: balls and achievements" title="Balls &amp; achievements"><canvas></canvas></button>
+        <span class="gg-score">
+            <span><small>Par</small><strong id="gg-par">4</strong></span>
+            <span><small>Strokes</small><strong id="gg-strokes">0</strong></span>
+        </span>
+        <span class="gg-topbar-btns">
+            <button type="button" id="gg-theme-btn" class="gg-icon-btn" aria-label="Switch to dark mode"></button>
+            <button type="button" id="gg-help-btn" class="gg-icon-btn" aria-label="How to play and settings" title="How to play &amp; settings">?</button>
+        </span>
+    </header>
+
+    <main class="gg-main">
+        <div class="gg-stage">
+            <canvas id="gg-canvas" aria-label="Drop-Golf course. Add pieces, then drop the ball."></canvas>
+            <div id="gg-toast" class="gg-toast" hidden></div>            <div id="gg-float" class="gg-float" hidden>
+                <span id="gg-selected-name"></span>
+                <button type="button" id="gg-rot-left" class="gg-float-btn" aria-label="Rotate left" title="Rotate left (Q)">&#10226;</button>
+                <button type="button" id="gg-rot-right" class="gg-float-btn" aria-label="Rotate right" title="Rotate right (E)">&#10227;</button>
+                <button type="button" id="gg-flip" class="gg-float-btn" aria-label="Flip spin direction" title="Flip spin direction" hidden>&#8644;</button>
+                <button type="button" id="gg-remove" class="gg-float-btn danger" aria-label="Remove piece" title="Remove (Delete)">&#10005;</button>
+            </div>
+            <div id="gg-playback" class="gg-playback" hidden>
+                <button type="button" id="gg-pb-play" class="gg-float-btn" aria-label="Pause" title="Pause (Space)">&#10074;&#10074;</button>
+                <input type="range" id="gg-pb-seek" class="gg-pb-seek" min="0" max="1000" step="1" value="0" aria-label="Replay position" />
+                <span id="gg-pb-time" class="gg-pb-time" aria-hidden="true"></span>
+                <button type="button" id="gg-pb-speed" class="gg-float-btn gg-pb-speed" aria-label="Playback speed" title="Playback speed">1&times;</button>
+            </div>
+        </div>
+
+        <aside class="gg-panel">
+            <section id="gg-edit">
+                <div id="gg-note" class="gg-note" hidden></div>
+                <h2 class="gg-h2">Your pieces</h2>
+                <div id="gg-tray" class="gg-tray"></div>
+                <p class="gg-hint" id="gg-hint"></p>
+                <div class="gg-actions">
+                    <button type="button" id="gg-drop" class="btn btn-success btn-lg grow">Drop ball</button>
+                    <button type="button" id="gg-undo" class="btn btn-outline-secondary gg-undo-btn" aria-label="Undo" title="Undo (Ctrl+Z)">&#8630;</button>
+                    <button type="button" id="gg-redo" class="btn btn-outline-secondary gg-undo-btn" aria-label="Redo" title="Redo (Ctrl+Shift+Z)">&#8631;</button>
+                    <button type="button" id="gg-clear" class="btn btn-outline-secondary">Clear</button>
+                </div>
+                <div id="gg-message" class="gg-message" role="status" aria-live="polite"></div>
+            </section>
+
+            <section id="gg-watch" class="gg-watch" hidden>
+                <div class="gg-watch-kicker">&#9654; Shared replay</div>
+                <div class="gg-watch-title" id="gg-watch-title"></div>
+                <div class="gg-watch-detail" id="gg-watch-detail"></div>
+                <div class="gg-actions">
+                    <button type="button" id="gg-watch-again" class="btn btn-outline-secondary">Watch again</button>
+                    <a id="gg-watch-play" class="btn btn-success grow">Play this hole</a>
+                </div>
+            </section>
+
+            <section id="gg-result" class="gg-result" hidden>
+                <div class="gg-result-name" id="gg-result-name"></div>
+                <div class="gg-result-detail" id="gg-result-detail"></div>
+                <div class="gg-result-log" id="gg-result-log"></div>
+                <div class="gg-result-hard" id="gg-result-hard" hidden>&#128293; Hard mode</div>
+                <div class="gg-result-first" id="gg-result-first" hidden></div>
+                <div class="gg-result-star" id="gg-result-star"></div>
+                <div class="gg-actions">
+                    <button type="button" id="gg-share" class="btn btn-success grow">Share</button>
+                    <button type="button" id="gg-replay" class="btn btn-outline-secondary" title="Watch the drop that sank it">Replay</button>
+                    <button type="button" id="gg-retry" class="btn btn-outline-secondary" title="Play this hole again (your first score stays)">Play again</button>
+                </div>
+                <div class="gg-stats">
+                    <div><strong id="gg-stat-played">0</strong><span>Played</span></div>
+                    <div><strong id="gg-stat-streak">0</strong><span>Streak</span></div>
+                    <div><strong id="gg-stat-max">0</strong><span>Best streak</span></div>
+                    <div><strong id="gg-stat-avg">&ndash;</strong><span>Avg strokes</span></div>
+                </div>
+                <div class="gg-dist-wrap">
+                    <h3 class="gg-h2">Your scores <span id="gg-dist-n" class="gg-dist-total"></span></h3>
+                    <ol id="gg-dist" class="gg-dist"></ol>
+                </div>
+                <div class="gg-next" id="gg-next-wrap">Next hole in <span id="gg-countdown"></span></div>
+                <a id="gg-today-link" class="gg-today-link" hidden>Play today&rsquo;s hole &rarr;</a>
+            </section>
+        </aside>
+    </main>
+
+    <dialog id="gg-help" class="gg-help">
+        <h2>How to play</h2>
+        <p>Get the ball from the top of the course into the cup at the bottom in as few drops as you can. Everyone plays the same hole, and a new one comes out at midnight.</p>
+        <ul>
+            <li><strong>Build:</strong> tap a piece to add it to the course, then drag it into place. Drag the white knob to rotate it. Drag the course, or use the map on the right edge, to scroll. A gold dotted line previews the start of your next drop, and pieces it touches glow. Made a mess? Undo (Ctrl+Z) puts it back.</li>
+            <li><strong>Drop:</strong> each drop is a stroke, and every drop starts from the top. If you miss, your pieces stay where they are, and a dotted line shows your last shot.</li>
+            <li><strong>Bars:</strong> purple bars split the course into three sections, each with a small gap. The ball can bounce and roll along a bar, and if it finds the gap it keeps going. If it comes to rest on a bar, that stroke is over, but the bar&rsquo;s gap gets a little wider, so the more often you get stuck, the easier it gets.</li>
+            <li><strong>Pieces:</strong> ramps and curves are unlimited. You get a few of each of the other pieces to cover all three sections, so spend them wisely. A portal sends the ball from its purple ring to its pink one, and you can move the exit anywhere inside its range circle. Gravity wells pull the ball in, and anti-gravity bubbles make it float.</li>
+            <li><strong>Bonus star:</strong> each hole hides a star somewhere in section 2 or 3. You don&rsquo;t need it to finish, but touching it with the ball collects it, even if that drop misses. The archive shows which stars you&rsquo;ve collected, and stars unlock new ball designs. Tap the ball button next to the hole number to choose one, and to see your achievements.</li>
+            <li><strong>Share:</strong> your shared result includes a replay link, so friends can watch the drop that sank it. Replays can be paused, slowed down and scrubbed.</li>
+            <li><strong>Hard mode</strong> (in Settings below) hides the preview and last-shot lines. Turn it on before you start a hole, and your result gets a &#128293;.</li>
+            <li><strong>Watch out</strong> for water hazards, spinners, conveyor belts and portals.</li>
+        </ul>
+        <div class="gg-settings">
+            <h3>Settings</h3>
+            <label class="gg-switch"><input type="checkbox" id="gg-set-sound" /><span class="gg-switch-ui" aria-hidden="true"></span>Sound</label>
+            <label class="gg-switch"><input type="checkbox" id="gg-set-vibrate" /><span class="gg-switch-ui" aria-hidden="true"></span>Vibration</label>
+            <label class="gg-switch"><input type="checkbox" id="gg-set-hard" /><span class="gg-switch-ui" aria-hidden="true"></span>Hard mode <small class="gg-set-sub">no preview or last-shot line</small></label>
+            <p id="gg-set-hard-note" class="gg-set-note" hidden></p>
+        </div>
+        <button type="button" id="gg-help-close" autofocus class="btn btn-success grow">Let&rsquo;s play</button>
+    </dialog>
+
+    <dialog id="gg-archive" class="gg-help gg-archive">
+        <h2>All holes</h2>
+        <p>Play any past hole. Past holes don&rsquo;t count toward your stats or streak.</p>
+        <div class="gg-archive-stars" id="gg-archive-stars"></div>
+        <ol id="gg-archive-list" class="gg-archive-list"></ol>
+        <button type="button" id="gg-archive-close" autofocus class="btn btn-outline-secondary">Close</button>
+    </dialog>
+
+    <dialog id="gg-balls" class="gg-help gg-balls">
+        <h2>Collection</h2>
+        <div class="gg-tabs" role="tablist">
+            <button type="button" role="tab" id="gg-tab-balls" class="gg-tab" aria-selected="true" aria-controls="gg-pane-balls">Balls</button>
+            <button type="button" role="tab" id="gg-tab-ach" class="gg-tab" aria-selected="false" aria-controls="gg-pane-ach">Achievements</button>
+        </div>
+        <section id="gg-pane-balls" role="tabpanel" aria-labelledby="gg-tab-balls">
+            <p>Collect bonus stars to unlock new balls. <strong id="gg-balls-stars" class="gg-balls-stars"></strong></p>
+            <div id="gg-balls-grid" class="gg-balls-grid"></div>
+        </section>
+        <section id="gg-pane-ach" role="tabpanel" aria-labelledby="gg-tab-ach" hidden>
+            <p><strong id="gg-ach-count" class="gg-ach-count"></strong></p>
+            <ul id="gg-ach-list" class="gg-ach-list"></ul>
+        </section>
+        <button type="button" id="gg-balls-close" autofocus class="btn btn-success">Done</button>
+    </dialog>
+
+    <script src="drop-golf.js"></script>
+</body>
+</html>
