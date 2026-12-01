@@ -26,8 +26,8 @@ This folder is not deployed (only `site/` is). It holds the store artwork:
 
 1. Go to https://www.pwabuilder.com, enter `https://www.drop-golf.com`, and start.
 2. Choose **Package for stores → Android → Generate package**, and open **All settings**:
-   - **Package ID:** `com.dropgolf.app` (letters, digits, dots and underscores only; no
-     hyphens; it can never change after the first upload)
+   - **Package ID:** `com.drop_golf.www.twa` (PWABuilder's default for this site; it can never
+     change after the first upload)
    - **App name:** `Drop-Golf: Daily Hole` · **Short name:** `Drop-Golf`
    - **Host:** `www.drop-golf.com` · **Start URL:** `/`
    - **Display mode:** Standalone
@@ -45,18 +45,20 @@ This folder is not deployed (only `site/` is). It holds the store artwork:
 
 Without this step the app shows a browser address bar across the top.
 
-1. Copy the `assetlinks.json` from the PWABuilder zip to **`site/.well-known/assetlinks.json`**.
+1. Done: the file is in the repo at **`site/well-known/assetlinks.json`** (no dot in the folder name, in case
+   Azure skips dot folders). `site/staticwebapp.config.json` serves it at `/.well-known/assetlinks.json`,
+   the address Android checks.
 2. After you upload to Play (step 4), Google re-signs the app with its own key. In Play Console
    open **Test and release → App integrity → App signing** and copy the **SHA-256 certificate
-   fingerprint** of the **app signing key**. Add it to the same file, so it lists both
-   fingerprints:
+   fingerprint** of the **app signing key**. Add it to `site/well-known/assetlinks.json`, so it
+   lists both fingerprints:
 
    ```json
    [{
      "relation": ["delegate_permission/common.handle_all_urls"],
      "target": {
        "namespace": "android_app",
-       "package_name": "com.dropgolf.app",
+       "package_name": "com.drop_golf.www.twa",
        "sha256_cert_fingerprints": [
          "AA:BB:...  (from PWABuilder: your upload key)",
          "CC:DD:...  (from Play Console: the app signing key)"

@@ -1,4 +1,11 @@
 {
+  "routes": [
+    {
+      "route": "/.well-known/assetlinks.json",
+      "rewrite": "/well-known/assetlinks.json",
+      "headers": { "Content-Type": "application/json" }
+    }
+  ],
   "globalHeaders": {
     "Cache-Control": "no-cache"
   },

@@ -1,0 +1,10 @@
+[{
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": {
+    "namespace": "android_app",
+    "package_name": "com.drop_golf.www.twa",
+    "sha256_cert_fingerprints": [
+      "2C:14:A7:03:DB:BE:51:0C:D1:29:58:48:F3:55:67:D8:B1:3C:79:7D:AB:CA:F4:38:97:AE:C5:2B:59:1A:7D:5B"
+    ]
+  }
+}]
