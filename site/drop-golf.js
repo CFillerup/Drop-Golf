@@ -1,5 +1,5 @@
 /*
- * Drop-Golf (drop-golf.com): a daily physics puzzle.
+ * Drop-Golf (www.drop-golf.com): a daily physics puzzle.
  *
  * The course is three sections tall. Between sections sits a bar with a small
  * gap. The ball can bounce and roll along a bar; if it finds the gap it keeps
@@ -1041,11 +1041,15 @@
             dpr = window.devicePixelRatio || 1;
             canvas.width = Math.round(cssW * dpr); canvas.height = Math.round(cssH * dpr);
             scale = cssW / W; viewH = cssH / scale;
-            cam = clampCam(cam);
+            // Until the player first scrolls or drops, keep the opening view right as the
+            // layout settles: on phones the result panel appears after the first measure and
+            // makes the course shorter, which used to leave the ball in the cup off screen.
+            cam = !camSettled && (mode === 'edit' || mode === 'done') && !sim ? initialCam() : clampCam(cam);
         }
+        let camSettled = false;
+        const initialCam = () => save.done ? clampCam(level.green.y - viewH * 0.6) : focusY(startPos().y);
         new ResizeObserver(resize).observe(stage);
         resize();
-        cam = save.done ? clampCam(level.green.y - viewH * 0.6) : focusY(startPos().y);
 
         const screenPt = e => { const r = canvas.getBoundingClientRect(); return { sx: e.clientX - r.left, sy: e.clientY - r.top }; };
         const toWorld = (sx, sy) => ({ x: sx / scale, y: sy / scale + cam });
@@ -1208,6 +1212,7 @@
         }
 
         canvas.addEventListener('pointerdown', e => {
+            camSettled = true;
             if (e.button > 0 || activePointer != null) return;
             const { sx, sy } = screenPt(e);
             lastPointer = { sx, sy };
@@ -1293,6 +1298,7 @@
 
         canvas.addEventListener('wheel', e => {
             e.preventDefault();
+            camSettled = true;
             const sel = selected();
             if (e.shiftKey && sel && mode === 'edit') { rotate(e.deltaY > 0 ? 15 : -15); return; }
             if (mode === 'running') return;
@@ -1329,6 +1335,7 @@
                 else if (k === 'escape') { selectedId = null; renderPanel(); }
             }
             if (mode !== 'running' && (k === 'arrowdown' || k === 'arrowup' || k === 'pagedown' || k === 'pageup')) {
+                camSettled = true;
                 const step = k.startsWith('page') ? viewH * 0.8 : 60;
                 cam = clampCam(cam + (k.endsWith('down') ? step : -step));
                 camTarget = null;
@@ -1687,6 +1694,7 @@
         function startDrop(kind) {
             sim = createSim(level, save.placed, { start: level.drop, gaps: save.gaps, events: true });
             simKind = kind;
+            camSettled = true;
             trail = []; acc = 0; lastFrame = performance.now();
             mode = 'running';
             selectedId = null; gesture = null; camTarget = null;
@@ -1769,6 +1777,7 @@
         function startReplay() {
             const shots = replayShots();
             if (!shots.length) return;
+            camSettled = true;
             replayRun = { shots, i: 0, offset: save.strokes - shots.length,
                 keep: { placed: save.placed, cleared: save.cleared, gaps: save.gaps, start: save.start, star: save.star } };
             save.star = false;
@@ -1935,8 +1944,14 @@
             if ((!shots || !shots.length) && save.lastStart) shots = [{ placed: save.placed, start: save.lastStart, cleared: save.lastCleared || [] }];
             if (!shots || !shots.length) return null;
             const code = encodeReplay(level.number, r ? r.strokes : save.strokes, shots);
-            const base = location.protocol === 'file:' ? 'https://drop-golf.com/' : location.origin + location.pathname;
-            return base + '?hole=' + level.number + '#r=' + code;
+            return shareBase() + '?hole=' + level.number + '#r=' + code;
+        }
+        // Shared links always use the real address, so a round played on the Azure default
+        // address or a preview build doesn't share a link to it. Local testing keeps its own.
+        const SITE_URL = 'https://www.drop-golf.com/';
+        function shareBase() {
+            const local = location.protocol.startsWith('http') && /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
+            return local ? location.origin + location.pathname : SITE_URL;
         }
 
         // Always shares the official (first) round.
@@ -1945,7 +1960,7 @@
             return 'Drop-Golf #' + level.number + ' ⛳\n'
                 + scoreName(s, level.par) + ' (' + s + ' stroke' + (s === 1 ? '' : 's') + ', par ' + level.par + ')' + (r.star ? ' ⭐' : '') + (r.hard ? ' 🔥 Hard mode' : '') + '\n'
                 + r.log.map(logEmoji).join('') + '\n'
-                + (link ? 'Watch my round: ' + link : 'drop-golf.com' + (isToday ? '' : '/?hole=' + level.number));
+                + (link ? 'Watch my round: ' + link : shareBase() + (isToday ? '' : '?hole=' + level.number));
         }
 
         async function share() {

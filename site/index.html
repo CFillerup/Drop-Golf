@@ -4,6 +4,11 @@
     <meta charset="utf-8" />
     <meta name="viewport" id="gg-viewport" content="width=device-width, initial-scale=1.0" />
     <script>
+        // The site lives at www.drop-golf.com. Saved progress is stored per address, so send
+        // the bare domain there too (keeping ?hole= and #r= replay links intact).
+        if (location.hostname.toLowerCase() === 'drop-golf.com') {
+            location.replace('https://www.drop-golf.com' + location.pathname + location.search + location.hash);
+        }
         // viewport-fit=cover (drawing under the notch and home indicator, padded with
         // env(safe-area-inset-*)) only on iPhone/iPad. On Android, Chrome takes it as a
         // request to draw edge to edge, which put the bottom of the panel (the Drop ball
@@ -30,20 +35,20 @@
     <meta name="theme-color" content="#0b1d33" />
     <title>Drop-Golf: Daily Hole</title>
     <meta name="description" content="A daily physics puzzle. Place ramps, bumpers, fans and more, drop the ball, and sink it in as few strokes as you can." />
-    <link rel="canonical" href="https://drop-golf.com/" />
+    <link rel="canonical" href="https://www.drop-golf.com/" />
     <meta property="og:title" content="Drop-Golf: Daily Hole" />
     <meta property="og:description" content="A new physics golf puzzle every day. Build the course, drop the ball, sink it in as few strokes as you can." />
-    <meta property="og:url" content="https://drop-golf.com/" />
+    <meta property="og:url" content="https://www.drop-golf.com/" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Drop-Golf" />
-    <meta property="og:image" content="https://drop-golf.com/icons/og-image.png" />
+    <meta property="og:image" content="https://www.drop-golf.com/icons/og-image.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="Drop-Golf: a ball rolls down a ramp, through a gap in a bar, and into the cup." />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Drop-Golf: Daily Hole" />
     <meta name="twitter:description" content="A new physics golf puzzle every day. Build the course, drop the ball, sink it in as few strokes as you can." />
-    <meta name="twitter:image" content="https://drop-golf.com/icons/og-image.png" />
+    <meta name="twitter:image" content="https://www.drop-golf.com/icons/og-image.png" />
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>&#9971;</text></svg>" />
     <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
@@ -176,6 +181,7 @@
             <p id="gg-set-hard-note" class="gg-set-note" hidden></p>
         </div>
         <button type="button" id="gg-options-close" autofocus class="btn btn-success">Done</button>
+        <p class="gg-options-foot"><a href="/privacy.html">Privacy policy</a></p>
     </dialog>
 
     <dialog id="gg-archive" class="gg-help gg-archive">

@@ -7,7 +7,7 @@
  * Courses are generated in the browser, so every hole, past and today's, plays
  * offline once the page itself is cached.
  */
-const CACHE = 'drop-golf-v1';
+const CACHE = 'drop-golf-v2';     // v2: pages other than the game no longer overwrite its cached copy
 const CORE = [
     '/',
     '/drop-golf.js',
@@ -36,9 +36,10 @@ self.addEventListener('fetch', event => {
     const url = new URL(req.url);
     if (url.origin !== self.location.origin) return;
 
-    // ?hole=N and #r=... are read by the page itself, so every page load is the same document
-    const isPage = req.mode === 'navigate';
-    const cacheKey = isPage ? '/' : url.pathname;
+    // ?hole=N and #r=... are read by the game page itself, so every load of the game is the
+    // same document. Other pages (privacy.html) are kept under their own path.
+    const isGame = req.mode === 'navigate' && (url.pathname === '/' || url.pathname === '/index.html');
+    const cacheKey = isGame ? '/' : url.pathname;
 
     event.respondWith((async () => {
         const cache = await caches.open(CACHE);

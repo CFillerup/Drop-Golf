@@ -558,6 +558,8 @@ a.btn { text-decoration: none; }
 .gg-settings { display: flex; flex-direction: column; gap: 4px; margin: 6px 0 18px; }
 .gg-switch { display: flex; align-items: center; gap: 12px; font-weight: 600; cursor: pointer; min-height: 44px; }
 .gg-switch-ui { flex: none; }
+.gg-options-foot { margin: 12px 0 0; text-align: center; font-size: 0.85rem; }
+.gg-options-foot a { color: var(--muted); }
 .gg-switch input { position: absolute; opacity: 0; width: 1px; height: 1px; }
 .gg-switch-ui {
     position: relative;
