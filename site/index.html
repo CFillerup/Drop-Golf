@@ -12,6 +12,20 @@
             var ios = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
             if (ios) document.getElementById('gg-viewport').content += ', viewport-fit=cover';
         })();
+        // The page's height, measured. The CSS used 100dvh alone, but in the installed app on
+        // Android, Chrome can work out dvh before the window has its final size at launch and
+        // keep that stale value, which pushed the bottom of the page (the Drop ball row) under
+        // the navigation bar until something forced a restyle. Re-measured whenever it can change.
+        (function () {
+            var root = document.documentElement;
+            function setAppHeight() { root.style.setProperty('--app-h', window.innerHeight + 'px'); }
+            setAppHeight();
+            addEventListener('resize', setAppHeight);
+            addEventListener('orientationchange', setAppHeight);
+            addEventListener('pageshow', setAppHeight);
+            addEventListener('load', setAppHeight);
+            document.addEventListener('visibilitychange', function () { if (!document.hidden) setAppHeight(); });
+        })();
     </script>
     <meta name="theme-color" content="#0b1d33" />
     <title>Drop-Golf: Daily Hole</title>
