@@ -2,7 +2,17 @@
 <html lang="en">
 <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="viewport" id="gg-viewport" content="width=device-width, initial-scale=1.0" />
+    <script>
+        // viewport-fit=cover (drawing under the notch and home indicator, padded with
+        // env(safe-area-inset-*)) only on iPhone/iPad. On Android, Chrome takes it as a
+        // request to draw edge to edge, which put the bottom of the panel (the Drop ball
+        // row) under the navigation bar in the installed app.
+        (function () {
+            var ios = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+            if (ios) document.getElementById('gg-viewport').content += ', viewport-fit=cover';
+        })();
+    </script>
     <meta name="theme-color" content="#0b1d33" />
     <title>Drop-Golf: Daily Hole</title>
     <meta name="description" content="A daily physics puzzle. Place ramps, bumpers, fans and more, drop the ball, and sink it in as few strokes as you can." />
