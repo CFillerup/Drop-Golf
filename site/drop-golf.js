@@ -445,7 +445,7 @@
         return {
             level, colliders, movers, fans, wells, antis, spinners, portals, cleared, gaps,
             ball: { x: start.x, y: start.y, vx: 0, vy: 0 },
-            t: 0, still: 0, steps: 0, hits: {}, passed: [], portalReady: 0,
+            t: 0, still: 0, steps: 0, hits: {}, passed: [], portalReady: 0, portalLock: null,
             status: 'running', checkpoint: null, barContact: null, barStep: -99, star: false,
             usedPortal: false, events: opts.events ? [] : null,
             touched: opts.touched ? {} : null,      // ids of placed pieces the ball met (preview only)
@@ -494,11 +494,22 @@
         if (b.x > W - BALL_R) { b.x = W - BALL_R; if (b.vx > 0) b.vx = -b.vx * 0.5; }
         if (b.y < BALL_R) { b.y = BALL_R; if (b.vy < 0) b.vy = -b.vy * 0.5; }
 
+        // A portal that just fired stays shut until the ball has left both of its rings,
+        // so a ball that lands on (or rests at) the far end isn't sent straight back.
+        const lock = sim.portalLock;
+        if (lock && hyp(b.x - lock.ax, b.y - lock.ay) >= 12 && hyp(b.x - lock.bx, b.y - lock.by) >= 12) sim.portalLock = null;
         if (sim.t >= sim.portalReady) {
             for (const pt of sim.portals) {
-                if (hyp(b.x - pt.ax, b.y - pt.ay) < 12) {
-                    b.x = pt.bx; b.y = pt.by;
+                if (pt === sim.portalLock) continue;
+                // Course portals (no id) work both ways; a placed portal goes from its entrance to its exit only.
+                const twoWay = pt.id == null;
+                let tx = null, ty = null;
+                if (hyp(b.x - pt.ax, b.y - pt.ay) < 12) { tx = pt.bx; ty = pt.by; }
+                else if (twoWay && hyp(b.x - pt.bx, b.y - pt.by) < 12) { tx = pt.ax; ty = pt.ay; }
+                if (tx !== null) {
+                    b.x = tx; b.y = ty;
                     sim.portalReady = sim.t + 0.4;
+                    sim.portalLock = pt;
                     sim.usedPortal = true;
                     if (sim.touched && pt.id != null) sim.touched[pt.id] = true;
                     if (sim.events) sim.events.push({ kind: 'portal' });
